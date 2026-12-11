@@ -9,7 +9,7 @@ import { fileRefs, refHref, refsIn, openRef } from './refs'
 import { allGuards, GUARD_TOOLS, guardIn, loadGuards, noteOutside, guardFor } from './guard'
 import { emptyTree, inside, posix, relative, useDrives } from './tree'
 import { scrollShortcuts } from './keys'
-import { liveBefore, showLive } from './live'
+import { liveBefore, noteLive, liveTurn } from './live'
 import { settings, machine, tree, vcs, ui, previewing, pics, working, guarding, grep, zjump } from './state'
 import { exists, shortPath, cwdOf, has, strings } from './util'
 import { get, patch, setActivities, activities } from './store'
@@ -166,7 +166,7 @@ export const register: Register = (on, options) => {
       if (file) void touched($, [file], 'orange', settings.showWrites)
       if (file) void noteWork($, [file], true, Boolean(e.agentId))
       if (file) void noteOutside($, file)
-      if (editPath && oldText !== undefined) void showLive($, editPath, oldText).catch(() => undefined)
+      if (editPath && oldText !== undefined) void noteLive($, editPath, oldText).catch(() => undefined)
     }
     return result
   })
@@ -215,6 +215,7 @@ export const register: Register = (on, options) => {
 
   on('turn.start', async (_$, e, next) => {
     if (!e.agentId) working.mainBusy = true
+    if (!e.agentId) liveTurn()
     return next(e)
   })
 

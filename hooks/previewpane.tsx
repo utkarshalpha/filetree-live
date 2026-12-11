@@ -10,7 +10,7 @@ import { type IconName, rowSvg, DESK, STEP_PX, ROW_PX, GAP_PX, nodeIcon } from '
 import { pressHeader } from './nav'
 import type { FileNode } from '../types'
 import { markdownSplit } from './refs'
-import { live, liveShown, liveStep } from './live'
+import { liveShown, liveStep, liveAt } from './live'
 import type { RowsProps } from './rows'
 
 export async function previewPane($: EngineInterface, v: Look): Promise<RenderElement> {
@@ -113,14 +113,14 @@ export async function previewPane($: EngineInterface, v: Look): Promise<RenderEl
   }
   previewing.previewDesk = false
   const lv = liveShown()
-  const title = lv ? lv.path : name
+  const title = lv ? t.preview : name
   const stepTo = (dir: 1 | -1) => void liveStep($, dir).then(moved => (moved ? undefined : closePreview($)))
   const liveRow = lv ? (
     <Box flexDirection="row" gap={2}>
-      <Button key="lv-prev" plain dimColor label={live.index > 0 ? '← previous edit' : '← files'} onPress={() => stepTo(-1)} />
-      <Button key="lv-next" plain dimColor={live.index < live.edits.length - 1} label="next edit →" onPress={() => stepTo(1)} />
-      <Text {...mutedText}>↑ ↓ scroll</Text>
-      <Button key="pv-d" plain dimColor hotkey="d" label="d whole file" onPress={() => void diffFile($, t.preview)} />
+      <Button key="lv-prev" plain dimColor label="← previous" onPress={() => stepTo(-1)} />
+      <Button key="lv-next" plain dimColor label="next →" onPress={() => stepTo(1)} />
+      <Text {...mutedText}>{`change ${liveAt(t.previewTop)}`}</Text>
+      <Button key="pv-d" plain dimColor hotkey="d" label="d plain file" onPress={() => void diffFile($, t.preview)} />
     </Box>
   ) : null
   return (

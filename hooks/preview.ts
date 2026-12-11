@@ -10,8 +10,9 @@ import { get, patch } from './store'
 import { tmuxCommand, words, LINUX_LAUNCH } from './open'
 import type { FileTree } from '../types'
 import { editorHost, openInHerdr, openFile } from './editor'
+import { live, livePreview } from './live'
 
-export type Preview = { path: string; text: string; note: string; diff?: DiffLine[]; page?: number; first?: number }
+export type Preview = { path: string; text: string; note: string; diff?: DiffLine[]; page?: number; first?: number; live?: boolean; top?: number }
 const PREVIEW_CHARS = 90_000
 const PREVIEW_LINE = 2_000
 
@@ -25,7 +26,8 @@ function fitSerialized(lines: string[], max: number): string[] {
 }
 
 export async function loadPreview($: EngineInterface, path: string, line?: number): Promise<void> {
-  previewing.previewed = await readPreview($, path, 1, line)
+  const changed = line === undefined ? await livePreview($, path) : null
+  previewing.previewed = changed ?? (await readPreview($, path, 1, line))
 }
 
 async function docText($: EngineInterface, path: string, page: number): Promise<string> {
@@ -122,7 +124,11 @@ export async function diffFile($: EngineInterface, path: string): Promise<void> 
   if (!settings.diffWithSetting) {
     const t = await get($)
     const folder = t.nodes.find(n => n.id === path)?.kind === 'dir'
-    if (t.preview === path && previewing.previewed?.path === path && previewing.previewed.diff) return folder ? closePreview($) : showPreview($, path)
+    if (t.preview === path && previewing.previewed?.path === path && previewing.previewed.diff) {
+      if (previewing.previewed.live) live.plain.add(path)
+      return folder ? closePreview($) : showPreview($, path)
+    }
+    if (!folder && t.preview === path && live.changes.has(path)) return showPreview($, path)
     if (!(await loadDiff($, path, folder))) {
       $.ui.toast(`no changes in ${shortPath(path)}`)
       return
@@ -175,7 +181,8 @@ export function peekTarget(t: FileTree): string {
 
 export async function showPreview($: EngineInterface, path: string): Promise<void> {
   await loadPreview($, path)
-  await patch($, () => ({ preview: path, previewTop: 0, selected: path }))
+  const top = previewing.previewed?.top ?? 0
+  await patch($, () => ({ preview: path, previewTop: top, selected: path }))
   $.clock.after(100, () => parkPreview($))
 }
 

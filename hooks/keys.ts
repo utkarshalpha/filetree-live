@@ -47,7 +47,7 @@ const GROUPS: readonly ShortcutGroup[] = [
     keys: [
       { key: 'p', label: 'preview or treemap', terminal: true },
       { key: 'f / b', label: 'page the preview', terminal: true },
-      { key: '← / →', label: "Claude's previous / next edit", terminal: true },
+      { key: '← / →', label: "previous / next change by Claude", terminal: true },
       { key: '↑ / ↓', label: 'scroll the preview', terminal: true },
       { key: '[ / ]', label: 'previous / next PDF or Word page', terminal: true },
       { key: 'a', label: 'auto-collapse' },
