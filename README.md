@@ -1,3 +1,46 @@
+<p align="center">
+  <img src="media/live/icon.svg" alt="filetree-live icon" width="96">
+</p>
+
+<h1 align="center">Claude Code Filetree · Live</h1>
+
+<p align="center">
+  A fork of <a href="https://github.com/data-goblin/claude-code-filetree">claude-code-filetree</a> by Kurt Buhler that adds one thing:<br>
+  open a file Claude just changed and read its code with Claude's changes coloured in.
+</p>
+
+## What this fork adds
+
+Everything from the original tree stays as it was: the same look, the same buttons, the same shimmer on the files Claude reads and writes. One feature is added on top:
+
+- **Open a changed file, see what Claude did.** Double-click a file (or press Enter on it) that Claude edited in its last reply. The pane shows the whole file, with the lines Claude added in green and the lines it removed in red, starting at the first change.
+- **Step through the changes.** `→` jumps to the next change and `←` to the previous one; `←` before the first change goes back to the tree. `↑` and `↓` scroll.
+- **Plain file on demand.** `d` switches between the coloured view and the plain file.
+- **Fresh every reply.** Each new prompt starts over, so the colours show only what Claude changed in its latest reply.
+- **No extra tokens.** It all runs inside the tree on your machine; nothing is added to the conversation.
+
+<p align="center">
+  <img src="media/live/changes.svg" alt="Mock-up: the chat on the left, and on the right a file Claude changed, with removed lines in red and added lines in green" width="900">
+  <br><sub>Mock-up with made-up code: the chat on the left, a changed file opened in the tree on the right.</sub>
+</p>
+
+### Why it is useful
+
+When Claude edits several files in one reply, reading the chat does not tell you exactly which lines moved. Here you stay in the tree you already use, open the file you care about, and read the change in place, in its file, with the lines around it. Turn it off with `/config` → filetree → **Live edits**.
+
+### Install this fork
+
+```bash
+claude plugin marketplace add utkarshalpha/filetree-live
+claude plugin install filetree@filetree-live
+```
+
+If the original filetree is installed, disable it first so the two do not both draw a tree: `claude plugin disable filetree@claude-code-filetree`.
+
+---
+
+*The rest of this page is the original project's README.*
+
 <h1 align="center">Claude Code Filetree</h1>
 
 <p align="center">

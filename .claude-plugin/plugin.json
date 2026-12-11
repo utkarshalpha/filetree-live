@@ -1,12 +1,12 @@
 {
   "name": "filetree",
   "version": "0.10.1",
-  "description": "An IDE-style file tree for Claude Code that shows what Claude is doing and where in files",
+  "description": "Fork of Kurt Buhler's claude-code-filetree: open a file Claude changed to read it with the changes coloured in",
   "types": "./types/index.d.ts",
   "author": {
-    "name": "Kurt Buhler"
+    "name": "Kurt Buhler (original), utkarshalpha (live fork)"
   },
-  "repository": "https://github.com/data-goblin/claude-code-filetree",
+  "repository": "https://github.com/utkarshalpha/filetree-live",
   "keywords": [
     "file-tree",
     "git",

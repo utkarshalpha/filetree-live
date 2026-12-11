@@ -1,10 +1,10 @@
 {
   "name": "filetree-live",
   "owner": {
-    "name": "Kurt Buhler"
+    "name": "utkarshalpha"
   },
   "metadata": {
-    "description": "Local fork of claude-code-filetree (Kurt Buhler, MIT) with live edit view"
+    "description": "Fork of Kurt Buhler's claude-code-filetree (MIT) with a coloured view of Claude's changes"
   },
   "plugins": [
     {

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="Consolas, Menlo, monospace" font-size="14">
+  <rect width="900" height="420" rx="10" fill="#0c0c0c"/>
+  <!-- chat side -->
+  <text x="24" y="40" fill="#8b949e">&gt; add a discount to the cart total</text>
+  <text x="24" y="72" fill="#c9d1d9">● Edited shop/cart.py</text>
+  <text x="24" y="96" fill="#c9d1d9">● Edited shop/checkout.py</text>
+  <text x="24" y="128" fill="#8b949e">Done. Open a changed file in the tree</text>
+  <text x="24" y="148" fill="#8b949e">to see what changed.</text>
+  <!-- divider -->
+  <line x1="440" y1="16" x2="440" y2="404" stroke="#30363d" stroke-width="2"/>
+  <!-- pane header -->
+  <text x="460" y="40" fill="#58a6ff">← files</text>
+  <text x="540" y="40" fill="#c9d1d9" font-weight="bold">demo-shop/shop/cart.py</text>
+  <text x="460" y="66" fill="#8b949e">← previous   next →   change 1 of 2   d plain file</text>
+  <text x="460" y="88" fill="#8b949e">Claude changed 2 places  ·  +4 -1</text>
+  <!-- code -->
+  <g>
+    <text x="460" y="120" fill="#6e7681">5</text><text x="500" y="120" fill="#c9d1d9">    def add(self, name, price):</text>
+    <text x="460" y="144" fill="#6e7681">6</text><text x="500" y="144" fill="#c9d1d9">        self.items.append((name, price))</text>
+    <text x="460" y="168" fill="#6e7681">7</text>
+    <rect x="452" y="178" width="432" height="22" fill="#da3633" opacity="0.25"/>
+    <text x="460" y="194" fill="#6e7681">8</text><text x="484" y="194" fill="#ff7b72">-</text><text x="500" y="194" fill="#ffa198">    def total(self):</text>
+    <rect x="452" y="202" width="432" height="22" fill="#238636" opacity="0.3"/>
+    <text x="460" y="218" fill="#6e7681">8</text><text x="484" y="218" fill="#7ee787">+</text><text x="500" y="218" fill="#aff5b4">    def total(self, discount=0):</text>
+    <rect x="452" y="226" width="432" height="22" fill="#238636" opacity="0.3"/>
+    <text x="460" y="242" fill="#6e7681">9</text><text x="484" y="242" fill="#7ee787">+</text><text x="500" y="242" fill="#aff5b4">        subtotal = sum(p for _, p in self.items)</text>
+    <rect x="452" y="250" width="432" height="22" fill="#238636" opacity="0.3"/>
+    <text x="460" y="266" fill="#6e7681">10</text><text x="484" y="266" fill="#7ee787">+</text><text x="500" y="266" fill="#aff5b4">        return subtotal * (100 - discount) / 100</text>
+    <text x="460" y="292" fill="#6e7681">11</text>
+    <text x="460" y="316" fill="#6e7681">12</text><text x="500" y="316" fill="#c9d1d9">cart = Cart()</text>
+    <rect x="452" y="326" width="432" height="22" fill="#238636" opacity="0.3"/>
+    <text x="460" y="342" fill="#6e7681">13</text><text x="484" y="342" fill="#7ee787">+</text><text x="500" y="342" fill="#aff5b4">cart.add("milk", 60)</text>
+    <text x="460" y="366" fill="#6e7681">14</text><text x="500" y="366" fill="#c9d1d9">print("Total:", cart.total(10))</text>
+  </g>
+</svg>
