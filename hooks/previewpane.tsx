@@ -10,6 +10,7 @@ import { type IconName, rowSvg, DESK, STEP_PX, ROW_PX, GAP_PX, nodeIcon } from '
 import { pressHeader } from './nav'
 import type { FileNode } from '../types'
 import { markdownSplit } from './refs'
+import { live, liveShown, liveStep } from './live'
 import type { RowsProps } from './rows'
 
 export async function previewPane($: EngineInterface, v: Look): Promise<RenderElement> {
@@ -111,18 +112,29 @@ export async function previewPane($: EngineInterface, v: Look): Promise<RenderEl
     )
   }
   previewing.previewDesk = false
+  const lv = liveShown()
+  const title = lv ? lv.path : name
+  const stepTo = (dir: 1 | -1) => void liveStep($, dir).then(moved => (moved ? undefined : closePreview($)))
+  const liveRow = lv ? (
+    <Box flexDirection="row" gap={2}>
+      <Button key="lv-prev" plain dimColor label={live.index > 0 ? '← previous edit' : '← files'} onPress={() => stepTo(-1)} />
+      <Button key="lv-next" plain dimColor={live.index < live.edits.length - 1} label="next edit →" onPress={() => stepTo(1)} />
+      <Text {...mutedText}>↑ ↓ scroll</Text>
+      <Button key="pv-d" plain dimColor hotkey="d" label="d whole file" onPress={() => void diffFile($, t.preview)} />
+    </Box>
+  ) : null
   return (
     <Box flexDirection="column" minHeight={Math.max(1, e.props.scroll?.bodyRows ?? 1)} backgroundColor={ground}>
       <Box flexDirection="row">
         <Button key="back" plain hotkey="h" autoFocus={settings.editWithSetting || machine.inTmux || machine.inHerdr ? undefined : true} label={unicode ? '← files' : '\u{ea9b} files'} onPress={() => void closePreview($)} />
         <Text> </Text>
         <Box flexShrink={1} flexGrow={1}>
-          <Text bold wrap="truncate-start">{name}</Text>
+          <Text bold wrap="truncate-start">{title}</Text>
         </Box>
-        {listing ? null : hint([external], 8 + name.length)}
+        {listing ? null : hint([external], 8 + title.length)}
         {listing ? null : button(external)}
       </Box>
-      <Box flexDirection="row" gap={2}>
+      {liveRow ?? <Box flexDirection="row" gap={2}>
         {([['j', '↓', '\u{ea9a}', 1], ['k', '↑', '\u{eaa1}', -1], ['f', 'page ↓', '\u{ea9a} page', previewing.previewRows - 2], ['b', 'page ↑', '\u{eaa1} page', 2 - previewing.previewRows]] as const).map(([k, plain, nerd, by]) => {
           const step = p?.diff && (k === 'j' || k === 'k') ? (p.diff.some(l => l.kind === '@') ? 'file' : 'hunk') : ''
           const label = step ? `${unicode ? plain : nerd} ${step}` : unicode ? plain : nerd
@@ -130,7 +142,7 @@ export async function previewPane($: EngineInterface, v: Look): Promise<RenderEl
         })}
         {listing ? null : <Button key="pv-d" plain dimColor hotkey="d" label={p?.diff ? (t.nodes.find(n => n.id === t.preview)?.kind === 'dir' ? 'tree' : 'file') : 'diff'} onPress={() => void diffFile($, t.preview)} />}
         {!listing && (settings.editWithSetting || machine.inTmux || machine.inHerdr) ? <Button key="edit" plain dimColor autoFocus hotkey="e" label={`${unicode ? 'edit' : '\u{ea73} edit'} :${previewing.previewLine}`} onPress={() => void editPreview($, t.preview)} /> : null}
-      </Box>
+      </Box>}
       {p?.note ? <Text {...mutedText}>{p.note}</Text> : null}
       {ui.nativeScroll ? directPreview(elements, { ...win, top: first + win.top }, t.preview, markdown, theme.accent) : (
         <Client

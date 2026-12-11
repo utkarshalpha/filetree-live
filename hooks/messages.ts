@@ -3,6 +3,7 @@ import { has, focusPane, osName } from './util'
 import { PANE, ROOT_PRESS, OUTSIDE } from './consts'
 import { pressHeader, selectRoot, press, navigate } from './nav'
 import { ui, settings, previewing, zjump, grep, flashing } from './state'
+import { liveStep } from './live'
 import { scrollSplit, toggleSplit, turnPage, diffFile, closePreview, editPreview, jumpDiff, scrollPreview } from './preview'
 import { pickTile, mapKey } from './scans'
 import { sync } from './gitstate'
@@ -116,6 +117,7 @@ export const onMessage: Hook<'ui.message'> = async ($, e, next) => {
   if (t.preview) {
     const page = Math.max(1, previewing.previewRows - 2)
     const by: Record<string, number> = { up: -1, k: -1, down: 1, j: 1, f: page, b: -page, pageup: -page, pagedown: page, home: -Infinity, end: Infinity }
+    if ((data.key === 'left' || data.key === 'right') && (await liveStep($, data.key === 'right' ? 1 : -1))) return {}
     if (data.key === 'left' || data.key === 'h') await closePreview($)
     else if (t.preview === OUTSIDE && (data.key === 'e' || data.key === 'd')) return {}
     else if (data.key === 'e') await editPreview($, t.preview)

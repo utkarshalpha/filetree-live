@@ -58,6 +58,36 @@ export function liveDiff(before: string, after: string, context = CONTEXT): Diff
   return out.slice(0, MAX_LINES)
 }
 
+export type LiveEdit = { path: string; at: number; added: number; removed: number; isNew: boolean; diff: DiffLine[] }
+
+const HISTORY = 30
+export const live: { edits: LiveEdit[]; index: number } = { edits: [], index: -1 }
+
+// The live edit on screen now, if the preview shows one.
+export function liveShown(): LiveEdit | null {
+  const cur = live.edits[live.index]
+  return cur && previewing.previewed?.diff === cur.diff ? cur : null
+}
+
+async function showEdit($: EngineInterface, edit: LiveEdit): Promise<void> {
+  const note = `edit ${live.index + 1} of ${live.edits.length}  ·  line ${edit.at}  ·  +${edit.added} -${edit.removed}${edit.isNew ? '  ·  new file' : ''}`
+  previewing.previewed = { path: edit.path, text: '', note, diff: edit.diff }
+  await patch($, () => ({ preview: edit.path, previewTop: 0, selected: edit.path, cursor: edit.path }))
+}
+
+// Left and right in a live edit: the previous or next of Claude's edits; left
+// past the first one goes back to the tree.
+export async function liveStep($: EngineInterface, dir: 1 | -1): Promise<boolean> {
+  if (!liveShown()) return false
+  const to = live.index + dir
+  if (to < 0) return false
+  if (to >= live.edits.length) return true
+  live.index = to
+  const edit = live.edits[to]
+  if (edit) await showEdit($, edit)
+  return true
+}
+
 export async function showLive($: EngineInterface, file: string, before: string): Promise<void> {
   if (!settings.liveEdits) return
   const shown = (await $.ui.panes().catch(() => [])).find(p => p.id === PANE)?.isShown ?? false
@@ -69,10 +99,15 @@ export async function showLive($: EngineInterface, file: string, before: string)
   if (after === null) return
   const lines = liveDiff(before, after)
   if (!lines.length) return
-  const added = lines.filter(l => l.kind === '+').length
-  const removed = lines.filter(l => l.kind === '-').length
-  const at = lines.find(l => l.kind !== ' ')?.new ?? 1
-  const note = `${before ? "Claude's edit" : 'new file by Claude'} at line ${at}: +${added} -${removed} (d: whole file, left: tree)`
-  previewing.previewed = { path, text: '', note, diff: lines }
-  await patch($, () => ({ preview: path, previewTop: 0, selected: path, cursor: path }))
+  const edit: LiveEdit = {
+    path,
+    at: lines.find(l => l.kind !== ' ')?.new ?? 1,
+    added: lines.filter(l => l.kind === '+').length,
+    removed: lines.filter(l => l.kind === '-').length,
+    isNew: !before,
+    diff: lines,
+  }
+  live.edits = [...live.edits, edit].slice(-HISTORY)
+  live.index = live.edits.length - 1
+  await showEdit($, edit)
 }
