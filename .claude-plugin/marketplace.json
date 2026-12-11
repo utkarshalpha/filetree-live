@@ -1,0 +1,16 @@
+{
+  "name": "filetree-live",
+  "owner": {
+    "name": "Kurt Buhler"
+  },
+  "metadata": {
+    "description": "Local fork of claude-code-filetree (Kurt Buhler, MIT) with live edit view"
+  },
+  "plugins": [
+    {
+      "name": "filetree",
+      "description": "File tree of the session cwd with git status, lines changed, shimmer on files Claude touches and its git activity",
+      "source": "./"
+    }
+  ]
+}
