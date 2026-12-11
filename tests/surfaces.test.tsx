@@ -6661,3 +6661,44 @@ test('Follow work: subagent writes in the current repo still weigh against two e
   expect(ran.some(r => r[0] === 'cd')).toBe(false)
   await ui.unmount()
 })
+
+test('live edits: a file Claude edits shows its +/- counts, the changes button opens it coloured, and arrows step between changes', { timeoutMs: 20_000, options: { open: 'preview' } }, async ($, on) => {
+  const root = '/Users/k/proj'
+  const before = Array.from({ length: 30 }, (_, i) => `line ${i}`)
+  const w: World = { os: 'darwin', env: { HOME: '/Users/k' }, cwd: root, top: '', status: '', numstat: '', dirs: { [root]: [['a.ts', 'file'], ['b.ts', 'file']] }, files: { [`${root}/a.ts`]: before.join('\n'), [`${root}/b.ts`]: 'b\n' } }
+  const clock = world(on, w, [])
+  await $.session.start({ cwd: root, surface: 'terminal', isInteractive: true })
+  await clock.settle()
+  const ui = await $.ui.mount({ plugin: 'filetree', surface: 'terminal', component: 'Pane', requestId: 'filetree', props: { ...paneProps(60), scroll: { offset: 0, bodyRows: 20 } } })
+  await clock.settle()
+  const after = [...before]
+  after[2] = 'line two'
+  after.splice(25, 0, 'added a', 'added b')
+  w.tool = () => {
+    w.files![`${root}/a.ts`] = after.join('\n')
+    return { result: { stdout: '', stderr: '' } }
+  }
+  await $.tool.call({ tool: 'Edit', file_path: `${root}/a.ts`, old_string: 'x', new_string: 'y' })
+  await clock.settle()
+  const tree = await ui.drawn()
+  const row = treeRows(tree).rows.find(r => r.id === `${root}/a.ts`)
+  expect(row?.right.map(s => s.t.trim()).filter(Boolean)).toEqual(expect.arrayContaining(['+3', '-1']))
+  expect(row?.right.some(s => s.open === `${root}/a.ts`)).toBe(true)
+  expect(treeRows(tree).rows.find(r => r.id === `${root}/b.ts`)?.right.some(s => s.open)).toBe(false)
+  await ui.post({ press: `live:${root}/a.ts` }, { in: 'rows' })
+  await clock.settle()
+  let shown = JSON.stringify(await ui.drawn())
+  expect(shown).toContain('Claude changed 2 places')
+  expect(shown).toContain('+line two')
+  expect(shown).toContain('change 1 of 2')
+  await ui.post({ key: 'right' }, { in: 'rows' })
+  await clock.settle()
+  shown = JSON.stringify(await ui.drawn())
+  expect(shown).toContain('change 2 of 2')
+  expect(shown).toContain('+added a')
+  await ui.post({ key: 'left' }, { in: 'rows' })
+  await ui.post({ key: 'left' }, { in: 'rows' })
+  await clock.settle()
+  expect(JSON.stringify(await ui.drawn())).not.toContain('Claude changed')
+  await ui.unmount()
+})
