@@ -254,7 +254,7 @@
     "binaries": {
       "type": "string",
       "title": "Binary files",
-      "description": "What a double-click or Enter does with an image, audio, video, PDF, office document, archive, font or compiled file when Open with names an editor or command. Open with: hand it to the editor or command like any other file. default app: open it in the default app for its type, as if Open with were empty, so a code editor in Open with gets code and the system gets images. The file type comes from its extension; preview is unaffected.",
+      "description": "What a double-click or Enter does with an image, audio, video, PDF, office document, archive, font or compiled file. Open with: treat it like any other file (in the pane when Open with is preview). default app: open it in the default app for its type, also when Open with is preview, so code shows in the pane and the system opens pictures and documents. The file type comes from its extension.",
       "default": "Open with",
       "options": [
         "Open with",

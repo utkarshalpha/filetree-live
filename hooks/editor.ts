@@ -7,7 +7,7 @@ import { dirname } from './tree'
 
 export async function openFile($: EngineInterface, path: string, how: { mode?: string; line?: number } = {}): Promise<void> {
   const chosen = (how.mode ?? settings.openWithSetting).trim()
-  const mode = how.mode === undefined && settings.binariesInDefaultApp && chosen !== 'preview' && isBinaryPath(path) ? '' : chosen
+  const mode = how.mode === undefined && settings.binariesInDefaultApp && isBinaryPath(path) ? '' : chosen
   if (mode === 'preview') return showPreview($, path)
   const os = await osName($)
   const host = mode === 'editor' ? await editorHost($, os) : ''
