@@ -63,6 +63,8 @@ export async function noteLive($: EngineInterface, file: string, before: string)
     live.edited = live.turn
     live.changes.clear()
     live.counts.clear()
+    // A new reply's first edit: back to the tree, so its files flash as Claude works.
+    if ((await get($)).preview) await patch($, () => ({ preview: '', previewTop: 0 }))
   }
   const known = live.changes.get(path)
   const base = known ? known.base : before
