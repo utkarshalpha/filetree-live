@@ -4,7 +4,7 @@ import { PANE, ROOT_PRESS, OUTSIDE } from './consts'
 import { pressHeader, selectRoot, press, navigate } from './nav'
 import { ui, settings, previewing, zjump, grep, flashing } from './state'
 import { liveStep } from './live'
-import { scrollSplit, toggleSplit, turnPage, diffFile, closePreview, editPreview, jumpDiff, scrollPreview } from './preview'
+import { scrollSplit, toggleSplit, turnPage, diffFile, closePreview, editPreview, jumpDiff, scrollPreview, showPreview } from './preview'
 import { pickTile, mapKey } from './scans'
 import { sync } from './gitstate'
 import { get, patch } from './store'
@@ -72,6 +72,12 @@ export const onMessage: Hook<'ui.message'> = async ($, e, next) => {
   }
   if (typeof data.press === 'string' && zjump.on) {
     if (zjump.rows.includes(data.press)) await jumpTo($, data.press)
+    return {}
+  }
+  if (typeof data.press === 'string' && data.press.startsWith('live:')) {
+    const path = data.press.slice('live:'.length)
+    await patch($, () => ({ cursor: path, selected: path }))
+    await showPreview($, path)
     return {}
   }
   if (typeof data.press === 'string' && data.press.startsWith('grep:')) {

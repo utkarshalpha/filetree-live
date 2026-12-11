@@ -20,7 +20,9 @@ type Change = { base: string; turn: number }
 
 export const live = {
   turn: 0,
+  edited: -1,
   changes: new Map<string, Change>(),
+  counts: new Map<string, [number, number]>(),
   plain: new Set<string>(),
 }
 
@@ -57,11 +59,24 @@ export async function liveBefore($: EngineInterface, file: string): Promise<stri
 export async function noteLive($: EngineInterface, file: string, before: string): Promise<void> {
   if (!settings.liveEdits) return
   const path = await pathOf($, file)
+  if (live.edited !== live.turn) {
+    live.edited = live.turn
+    live.changes.clear()
+    live.counts.clear()
+  }
   const known = live.changes.get(path)
-  if (!known || known.turn !== live.turn) live.changes.set(path, { base: before, turn: live.turn })
+  const base = known ? known.base : before
+  if (!known) live.changes.set(path, { base: before, turn: live.turn })
   live.plain.delete(path)
   if (live.changes.size > 200) live.changes.delete(live.changes.keys().next().value ?? path)
   if (previewing.previewed?.path === path && previewing.previewed.live) previewing.previewed = null
+  const after = await textOf($, path)
+  if (after !== null) {
+    const diff = fileDiff(base, after)
+    if (diff.length) live.counts.set(path, [diff.filter(l => l.kind === '+').length, diff.filter(l => l.kind === '-').length])
+    else live.counts.delete(path)
+  }
+  void $.ui.invalidate('ui.render')
 }
 
 function splitLines(text: string): string[] {
