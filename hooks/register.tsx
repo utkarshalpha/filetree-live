@@ -9,7 +9,7 @@ import { fileRefs, refHref, refsIn, openRef } from './refs'
 import { allGuards, GUARD_TOOLS, guardIn, loadGuards, noteOutside, guardFor } from './guard'
 import { emptyTree, inside, posix, relative, useDrives } from './tree'
 import { scrollShortcuts } from './keys'
-import { liveBefore, noteLive, liveTurn, liveDone } from './live'
+import { liveBefore, noteLive, liveTurn } from './live'
 import { settings, machine, tree, vcs, ui, previewing, pics, working, guarding, grep, zjump } from './state'
 import { exists, shortPath, cwdOf, has, strings } from './util'
 import { get, patch, setActivities, activities } from './store'
@@ -224,7 +224,6 @@ export const register: Register = (on, options) => {
     if (!e.agentId) {
       working.mainBusy = false
       void considerWork($)
-      void liveDone($).catch(() => undefined)
     }
     return result
   })

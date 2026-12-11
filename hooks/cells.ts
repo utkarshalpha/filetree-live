@@ -10,7 +10,6 @@ import { humanSize, age, ageWords, stamp, underAny, dirname, relative, matchSpan
 import { classifyLink } from './links'
 import { CHEVRON_OPEN, CHEVRON_CLOSED, GUARD, isMemory, BRAIN, fileIcon } from './icons'
 import { clean } from './util'
-import { live } from './live'
 
 const NAME_MIN = 10
 export const COLS = ['+', '-', '?', 'M', 'D', 'metric'] as const
@@ -59,14 +58,8 @@ export function gridOf($: EngineInterface, c: Look & Layout & Toolbar) {
         : ''
     const counts = n.kind === 'dir' ? t.counts[n.id] : undefined
     const cells: Partial<Record<Col, Seg>> = {}
-    const mine = n.kind === 'file' ? live.counts.get(n.id) : undefined
-    if (mine) {
-      if (mine[0] > 0) cells['+'] = { t: `+${mine[0]}`, c: addColor, b: true, open: n.id }
-      if (mine[1] > 0) cells['-'] = { t: `-${mine[1]}`, c: delColor, b: true, open: n.id }
-    } else {
-      if (loc && loc[0] > 0) cells['+'] = { t: `+${loc[0]}`, c: addColor }
-      if (loc && loc[1] > 0) cells['-'] = { t: `-${loc[1]}`, c: delColor }
-    }
+    if (loc && loc[0] > 0) cells['+'] = { t: `+${loc[0]}`, c: addColor }
+    if (loc && loc[1] > 0) cells['-'] = { t: `-${loc[1]}`, c: delColor }
     if (counts && counts[0] > 0) cells['?'] = { t: `?:${counts[0]}`, c: gitColors['?'] ?? addColor }
     if (counts && counts[1] > 0) cells.M = { t: `M:${counts[1]}`, c: gitColors.M ?? 'ansi256(3)' }
     if (counts && counts[2] > 0) cells.D = { t: `D:${counts[2]}`, c: theme.urgent }
@@ -134,7 +127,7 @@ export function gridOf($: EngineInterface, c: Look & Layout & Toolbar) {
     const right: Seg[] = COLS.filter(c => widths[c]).map(c => {
       const cell = cells[c]
       const pad = ' ' + (cell?.t ?? '').padStart(widths[c] ?? 0)
-      return cell ? { t: pad, c: cell.c, ...(cell.b ? { b: true } : {}), ...(cell.open ? { open: cell.open, ...(isBright ? { sh: tone } : {}) } : {}) } : { t: pad }
+      return cell ? { t: pad, c: cell.c } : { t: pad }
     })
     right.push({ t: badge, c: status && !hasCounts ? gitColor : theme.muted, b: true })
     return { spec: { id: n.id, left: clean(left), right: clean(right), ...(isPicked ? { on: true as const } : {}) }, n, r, cells, status: hasCounts ? '' : (status ?? ''), gitColor, isIgnored: isIgnored && !hasCounts && !status, iconColor, nameColor, lit, tone, isDim, isBright, isRepo, isGuard, isPicked, isLink, link, linkColor, parts: hl(n.name) }

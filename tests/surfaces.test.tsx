@@ -6662,7 +6662,7 @@ test('Follow work: subagent writes in the current repo still weigh against two e
   await ui.unmount()
 })
 
-test('live edits: a file Claude edits shows its +/- counts, the changes button opens it coloured, and arrows step between changes', { timeoutMs: 20_000, options: { open: 'preview' } }, async ($, on) => {
+test('live edits: opening a file Claude edited shows it with the changes coloured, and arrows step between changes', { timeoutMs: 20_000, options: { open: 'preview' } }, async ($, on) => {
   const root = '/Users/k/proj'
   const before = Array.from({ length: 30 }, (_, i) => `line ${i}`)
   const w: World = { os: 'darwin', env: { HOME: '/Users/k' }, cwd: root, top: '', status: '', numstat: '', dirs: { [root]: [['a.ts', 'file'], ['b.ts', 'file']] }, files: { [`${root}/a.ts`]: before.join('\n'), [`${root}/b.ts`]: 'b\n' } }
@@ -6680,12 +6680,8 @@ test('live edits: a file Claude edits shows its +/- counts, the changes button o
   }
   await $.tool.call({ tool: 'Edit', file_path: `${root}/a.ts`, old_string: 'x', new_string: 'y' })
   await clock.settle()
-  const tree = await ui.drawn()
-  const row = treeRows(tree).rows.find(r => r.id === `${root}/a.ts`)
-  expect(row?.right.map(s => s.t.trim()).filter(Boolean)).toEqual(expect.arrayContaining(['+3', '-1']))
-  expect(row?.right.some(s => s.open === `${root}/a.ts`)).toBe(true)
-  expect(treeRows(tree).rows.find(r => r.id === `${root}/b.ts`)?.right.some(s => s.open)).toBe(false)
-  await ui.post({ press: `live:${root}/a.ts` }, { in: 'rows' })
+  await ui.post({ press: `${root}/a.ts` }, { in: 'rows' })
+  await ui.post({ press: `${root}/a.ts` }, { in: 'rows' })
   await clock.settle()
   let shown = JSON.stringify(await ui.drawn())
   expect(shown).toContain('Claude changed 2 places')

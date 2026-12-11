@@ -5,7 +5,6 @@ import { posix } from './tree'
 import { resolve } from './git'
 import { cwdOf } from './util'
 import type { DiffLine } from './diff'
-import { ancestorsOf } from './tree'
 
 // Live edits: Claude's Edit and Write calls are remembered per file. While
 // Claude works the tree only lights the files up, as before. When the person
@@ -201,13 +200,3 @@ export function liveAt(top: number): string {
   return `${at} of ${marks.length}`
 }
 
-// When a reply finishes: fold the tree down to the folders holding the files
-// Claude changed, so those files and their +/- counts are what shows.
-export async function liveDone($: EngineInterface): Promise<void> {
-  if (!settings.liveEdits || live.edited !== live.turn || !live.counts.size) return
-  const t = await get($)
-  const paths = [...live.counts.keys()].filter(p => p.startsWith(`${t.root}/`))
-  if (!paths.length) return
-  const open = [...new Set(paths.flatMap(p => ancestorsOf(p, t.root)))]
-  await patch($, () => ({ expanded: open, preview: '', previewTop: 0, cursor: paths[0] ?? t.cursor }))
-}

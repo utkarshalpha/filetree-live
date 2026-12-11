@@ -1,6 +1,6 @@
 import type { ClientModule, RenderElement } from 'claude-code'
 
-export type Seg = { t: string; c?: string; b?: boolean; s?: boolean; i?: boolean; sh?: string; dim?: boolean; one?: boolean; spin?: boolean; bg?: string; tab?: string; open?: string }
+export type Seg = { t: string; c?: string; b?: boolean; s?: boolean; i?: boolean; sh?: string; dim?: boolean; one?: boolean; spin?: boolean; bg?: string; tab?: string }
 export type RowSpec = { id: string; left: Seg[]; right: Seg[]; on?: true }
 export type RowsProps = {
   rows: RowSpec[]
@@ -83,15 +83,6 @@ const Rows: ClientModule<RowsProps, Local> = (props, surface) => {
         return
       }
       x += w
-    }
-    const opens = row.right.find(s => s.open)?.open
-    if (opens) {
-      const rightW = row.right.reduce((w, s) => w + [...s.t].length, 0)
-      const start = surface.columns - (props.bar ? 1 : 0) - rightW
-      if (e.x >= start) {
-        surface.post({ press: `live:${opens}` })
-        return
-      }
     }
     if (row.id) surface.post({ press: row.id, ctrl: Boolean(e.ctrl), alt: Boolean(e.alt), shift: Boolean(e.shift) })
   })
